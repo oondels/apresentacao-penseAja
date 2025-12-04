@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Monitoramento de Takt Time – Apresentação</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+      :root {
+        --bg: #050814;
+        --bg-card: #0d1324;
+        --accent: #2d8fff;
+        --accent-soft: #1a2947;
+        --text: #f4f7ff;
+        --muted: #9aa1bd;
+        --pill: #09ff00;
+        --danger: #ff4b5c; /* vermelho */
+        --warning: #ffcc33; /* amarelo */
+        --blue: #3d71ff; /* laranja */
+        --ok: #e5f3ff;
+        --border: #222842;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+
+      html,
+      body {
+        height: 100%;
+        scroll-behavior: smooth;
+      }
+
+      body {
+        background: radial-gradient(circle at top, #1b2750 0, #050814 45%, #02030a 100%);
+        color: var(--text);
+      }
+
+      /* Imagem Dass */
+      .main-container {
+        position: relative;
+      }
+
+      .main-container img {
+        position: fixed;
+        top: 23px;
+        left: 23px;
+        width: 180px;
+        opacity: 1;
+        z-index: 10;
+      }
+
+      .takt-time-name {
+        position: fixed;
+        top: 70px;
+        left: 23px;
+        font-size: 35px;
+        font-weight: 600;
+        color: var(--accent);
+        z-index: 10;
+      }
+
+      /* SECTIONS LAYOUT */
+      .section {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 40px 24px;
+      }
+
+      .container {
+        width: 100%;
+        max-width: 1120px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 16px;
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(45, 143, 255, 0.12);
+        border-radius: 999px;
+        padding: 6px 12px;
+        font-size: 12px;
+        color: var(--muted);
+        border: 1px solid rgba(45, 143, 255, 0.4);
+      }
+
+      .badge-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #2dffb8;
+        box-shadow: 0 0 8px rgba(45, 255, 184, 0.7);
+      }
+
+      h1 {
+        font-size: clamp(26px, 3.2vw, 42px);
+        line-height: 1.1;
+      }
+
+      h2 {
+        font-size: clamp(20px, 2.6vw, 28px);
+        line-height: 1.2;
+      }
+
+      p.lead {
+        color: var(--muted);
+        font-size: clamp(14px, 1.6vw, 18px);
+        max-width: 820px;
+      }
+
+      .card {
+        background: linear-gradient(145deg, rgba(13, 19, 36, 0.96), rgba(9, 14, 29, 0.96));
+        border-radius: 18px;
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        padding: 20px;
+        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+        backdrop-filter: blur(18px);
+        margin-top: 20px;
+      }
+
+      .card-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+        margin-top: 12px;
+        width: 100%;
+      }
+
+      @media (max-width: 900px) {
+        .card-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .pill-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        justify-content: center;
+      }
+
+      .pill {
+        font-size: 15px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        background: rgba(154, 161, 189, 0.08);
+        color: var(--pill);
+        border: 1px solid rgba(154, 161, 189, 0.25);
+      }
+
+      /* TIMELINE / PASSOS */
+      .steps {
+        width: 100%;
+        max-width: 920px;
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 10px;
+        margin-top: 10px;
+      }
+
+      .step {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 12px 14px;
+        border-radius: 14px;
+        background: rgba(9, 14, 29, 0.9);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        text-align: left;
+      }
+
+      .step-index {
+        width: 28px;
+        height: 28px;
+        border-radius: 999px;
+        background: rgba(45, 143, 255, 0.18);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        color: var(--accent);
+        font-weight: 700;
+        box-shadow: 0 0 0 1px rgba(45, 143, 255, 0.35);
+      }
+
+      .step-title {
+        font-size: 14px;
+        color: var(--text);
+        line-height: 1.4;
+      }
+
+      .hint {
+        margin-top: 10px;
+        font-size: 18px;
+        color: var(--muted);
+      }
+
+      /* SIMULADOR */
+      .sim-outer {
+        width: 100%;
+        max-width: 1040px;
+        margin-top: 8px;
+      }
+
+      .sim-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+        padding: 0 6px;
+      }
+
+      .sim-title {
+        font-size: 16px;
+        font-weight: 600;
+      }
+
+      .sim-tag {
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--muted);
+        border-radius: 999px;
+        border: 1px solid rgba(154, 161, 189, 0.3);
+        padding: 3px 8px;
+      }
+
+      .sim-layout {
+        border-radius: 14px;
+        border: 1px solid var(--border);
+        padding: 14px;
+        background: radial-gradient(circle at top left, #1b315e, #050814);
+      }
+
+      .sim-grid {
+        display: grid;
+        grid-template-columns: 1.2fr 0.9fr;
+        gap: 14px;
+      }
+
+      @media (max-width: 900px) {
+        .sim-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .panel {
+        background: linear-gradient(135deg, #050814, #101729);
+        border-radius: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        padding: 12px 10px;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .panel-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 8px;
+        font-size: 15px;
+        color: var(--pill);
+      }
+
+      .panel-header span strong {
+        color: var(--text);
+      }
+
+      .timer-display {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        margin: 6px 0 2px;
+      }
+
+      .timer-count {
+        font-size: 28px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        padding: 4px 14px;
+        border-radius: 999px;
+        background: radial-gradient(circle at top, #152649, #050814);
+        border: 1px solid rgba(45, 143, 255, 0.5);
+        box-shadow: 0 0 18px rgba(45, 143, 255, 0.4);
+      }
+
+      .timer-stage {
+        font-size: 15px;
+        color: var(--muted);
+      }
+
+      .timeline {
+        margin-top: 10px;
+        display: flex;
+        justify-content: center;
+        gap: 6px;
+      }
+
+      .timeline-step {
+        flex: 1;
+        height: 3px;
+        border-radius: 999px;
+        background: rgba(154, 161, 189, 0.25);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .timeline-step.active::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(90deg, var(--accent), #2dffb8);
+        box-shadow: 0 0 16px rgba(45, 143, 255, 0.8);
+      }
+
+      .timeline-labels {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 4px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .sim-controls {
+        display: flex;
+        gap: 8px;
+        justify-content: center;
+        margin-top: 10px;
+      }
+
+      button {
+        border-radius: 999px;
+        border: none;
+        padding: 6px 14px;
+        font-size: 12px;
+        cursor: pointer;
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: var(--accent);
+        color: #03101b;
+        box-shadow: 0 8px 18px rgba(0, 0, 0, 0.6);
+        transition: transform 0.06s ease, box-shadow 0.06s ease, background 0.15s ease;
+      }
+
+      button:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 12px 22px rgba(0, 0, 0, 0.7);
+      }
+
+      button.secondary {
+        background: rgba(9, 14, 29, 0.9);
+        color: var(--muted);
+        border: 1px solid rgba(154, 161, 189, 0.4);
+        box-shadow: none;
+      }
+
+      button:disabled {
+        opacity: 0.5;
+        cursor: default;
+        box-shadow: none;
+        transform: none;
+      }
+
+      .btn-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 999px;
+        background: #2dffb8;
+      }
+      .btn-pause {
+        width: 7px;
+        height: 7px;
+        border-radius: 1px;
+        box-shadow: 0 0 0 1px currentColor, 6px 0 0 1px currentColor;
+      }
+
+      /* DISPOSITIVO */
+      .device-wrapper {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+      }
+      .device {
+        background: #050814;
+        border-radius: 14px;
+        width: 380px;
+        padding: 14px 10px 16px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        position: relative;
+        box-shadow: 0 16px 32px rgba(0, 0, 0, 0.75);
+      }
+      .device-top {
+        height: 22px;
+        border-radius: 10px 10px 4px 4px;
+        background: linear-gradient(180deg, #161c32, #050814);
+        margin-bottom: 8px;
+        position: relative;
+      }
+      .device-screen {
+        height: 60px;
+        border-radius: 8px;
+        background: radial-gradient(circle at top, #10182f, #050814);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        margin-bottom: 12px;
+        position: relative;
+        overflow: hidden;
+      }
+      .device-screen::before {
+        content: "Sinal do Python: etapa concluída";
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 15px;
+        color: var(--pill);
+        opacity: 0.7;
+      }
+      .lamps-row {
+        display: flex;
+        justify-content: center;
+        align-items: flex-end;
+        gap: 12px;
+        margin-bottom: 10px;
+      }
+      .lamp {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 3px;
+      }
+      .lamp-bulb {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background: rgba(30, 35, 60, 0.9);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.8);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        position: relative;
+        overflow: hidden;
+      }
+      .lamp-base {
+        width: 14px;
+        height: 8px;
+        border-radius: 4px;
+        background: #1b2033;
+        box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.1) inset;
+      }
+      .lamp-label {
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .lamp-1 .lamp-bulb.active {
+        background: radial-gradient(circle at 30% 20%, #230bfc, var(--blue));
+        box-shadow: 0 0 16px rgba(93, 107, 236, 0.9);
+      }
+      .lamp-2 .lamp-bulb.active {
+        background: radial-gradient(circle at 30% 20%, #ffe9a0, var(--warning));
+        box-shadow: 0 0 16px rgba(255, 204, 51, 0.9);
+      }
+      .lamp-3 .lamp-bulb.active {
+        background: radial-gradient(circle at 30% 20%, #ff9e9e, var(--danger));
+        box-shadow: 0 0 16px rgba(255, 75, 92, 0.95);
+      }
+
+      /* SIRENE */
+      .siren-wrapper {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+      }
+      .siren {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px 10px 4px 4px;
+        background: linear-gradient(180deg, #57151e, #140307);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        position: relative;
+        overflow: hidden;
+      }
+      .siren::before {
+        content: "";
+        position: absolute;
+        inset: 4px 6px;
+        border-radius: 8px;
+        background: radial-gradient(circle at 30% 20%, #ff9999, #ff4b5c);
+        opacity: 0.4;
+      }
+      .siren-base {
+        width: 36px;
+        height: 6px;
+        border-radius: 4px;
+        background: #1b2033;
+        margin-top: 2px;
+      }
+      .siren-label {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .siren.active {
+        animation: sirenFlash 0.4s infinite alternate;
+        box-shadow: 0 0 18px rgba(255, 75, 92, 0.9);
+      }
+      @keyframes sirenFlash {
+        0% {
+          transform: translateY(0);
+          filter: brightness(1);
+        }
+        100% {
+          transform: translateY(-1px);
+          filter: brightness(1.7);
+        }
+      }
+
+      .legend {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+        font-size: 11px;
+        color: var(--muted);
+        margin-top: 8px;
+      }
+      .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        justify-content: center;
+      }
+      .legend-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+      }
+      .dot-etapa1 {
+        background: var(--blue);
+      }
+      .dot-etapa2 {
+        background: var(--warning);
+      }
+      .dot-etapa3 {
+        background: var(--danger);
+      }
+      .dot-siren {
+        background: var(--danger);
+        box-shadow: 0 0 8px rgba(255, 75, 92, 0.7);
+      }
+
+      /* NAV CONTROLS */
+      .nav-controls {
+        position: fixed;
+        bottom: 18px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        z-index: 50;
+        background: rgba(5, 8, 20, 0.6);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        padding: 8px 10px;
+        border-radius: 999px;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(8px);
+      }
+
+      .progress {
+        font-size: 12px;
+        color: var(--muted);
+        padding: 4px 8px;
+        border-radius: 999px;
+        border: 1px solid rgba(154, 161, 189, 0.25);
+        background: rgba(154, 161, 189, 0.08);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="main-container">
+      <img src="./dass_branco.png" alt="">
+      <span class="takt-time-name">
+        TAKT TIME
+      </span>
+
+      <!-- Seção 1: Problema -->
+      <section id="sec-problema" class="section">
+        <div class="container">
+          <div class="badge"><span class="badge-dot"></span> Fluxo puxado · Linha de produção real</div>
+          <h1>O Problema na Linha de Produção</h1>
+          <p class="lead">
+            O Takt Time já era calculado pelo sistema corporativo, mas a informação ficava apenas na tela. Quando o
+            ciclo do Takt terminava, a abastecedora não percebia em tempo real e o fluxo deixava de ser puxado: o
+            material chegava atrasado ou em momentos errados para a célula produtiva.
+          </p>
+          <div class="card" style="max-width: 860px; text-align: left">
+            <h2 style="margin-bottom: 6px">Impacto</h2>
+            <p class="hint">Quebras no ritmo do cliente, atrasos de abastecimento e desvios do fluxo puxado.</p>
+            <div class="pill-row" style="margin-top: 10px">
+              <span class="pill">Takt visível só na tela</span>
+              <span class="pill">Falta de alerta em tempo real</span>
+              <span class="pill">Fluxo puxado comprometido</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Seção 2: Solução -->
+      <section id="sec-solucao" class="section">
+        <div class="container">
+          <h1>A Solução Implementada</h1>
+          <p class="lead">
+            Integramos uma aplicação e dispositivo físico para trazer o Takt da tela para o chão de fábrica.
+          </p>
+
+          <div class="card-grid">
+            <div class="card">
+              <h2>Monitoramento via APP</h2>
+              <p class="hint">
+                A aplicação observa continuamente o Takt Time exibido na tela do sistema corporativo.
+              </p>
+            </div>
+            <div class="card">
+              <h2>Comunicação com Dispositivo</h2>
+              <p class="hint">
+                A cada fim de etapa, o software envia um comando digital informando qual etapa foi concluída.
+              </p>
+            </div>
+            <div class="card">
+              <h2>Lâmpadas + Sirene</h2>
+              <p class="hint">
+                3 lâmpadas indicam cada etapa. No fim do Takt, a sirene é acionada para gatilhar o reabastecimento.
+              </p>
+            </div>
+          </div>
+
+          <div class="pill-row" style="margin-top: 10px">
+            <span class="pill">Takt em 3 etapas</span>
+            <span class="pill">Monitoramento contínuo</span>
+            <span class="pill">Sinal visual e sonoro</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Seção 3: Passo a Passo -->
+      <section id="sec-passos" class="section">
+        <div class="container">
+          <h1>Funcionamento – Passo a Passo</h1>
+          <p class="lead">Do início do ciclo ao reabastecimento imediato, em 7 passos.</p>
+          <div class="steps">
+            <div class="step">
+              <div class="step-index">1</div>
+              <div class="step-title">Contador Takt começa em cada ciclo (ex: 2 minutos)</div>
+            </div>
+            <div class="step">
+              <div class="step-index">2</div>
+              <div class="step-title">Aplicação monitora a tela continuamente</div>
+            </div>
+            <div class="step">
+              <div class="step-index">3</div>
+              <div class="step-title">Quando contador atinge 00:00 na 1ª etapa → Lâmpada 1 (Azul) acende</div>
+            </div>
+            <div class="step">
+              <div class="step-index">4</div>
+              <div class="step-title">Quando contador atinge 00:00 na 2ª etapa → Lâmpada 2 (Amarela) acende</div>
+            </div>
+            <div class="step">
+              <div class="step-index">5</div>
+              <div class="step-title">
+                Quando contador atinge 00:00 na 3ª etapa → Lâmpada 3 (Vermelha) + SIRENE ativada
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-index">6</div>
+              <div class="step-title">Abastecedora vê/ouve o sinal e envia material imediatamente para a célula</div>
+            </div>
+            <div class="step">
+              <div class="step-index">7</div>
+              <div class="step-title">Novo ciclo começa</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Seção 4: Demonstração / Simulador -->
+      <section id="sec-demo" class="section">
+        <div class="container">
+          <h1>Demonstração do Dispositivo em Funcionamento</h1>
+          <p class="lead">Inicie o ciclo e acompanhe a linha do tempo, as lâmpadas e a sirene ao final.</p>
+
+          <div class="sim-outer">
+            <div class="sim-header">
+              <div class="sim-title">Simulação do dispositivo</div>
+              <div class="pill">Demo interativa</div>
+            </div>
+
+            <div class="sim-layout">
+              <div class="sim-grid">
+                <!-- PAINEL TELA PYTHON -->
+                <div class="panel">
+                  <div class="panel-header">
+                    <span>Sistema corporativo · Takt Time</span>
+                    <span>Etapa: <strong id="stageLabel">1 / 3</strong></span>
+                  </div>
+
+                  <div class="timer-display">
+                    <div class="timer-count" id="timerCount">5s</div>
+                    <div class="timer-stage" id="timerStageText">APP aguardando fim da etapa 1...</div>
+                  </div>
+
+                  <div class="timeline">
+                    <div class="timeline-step active" id="tl1"></div>
+                    <div class="timeline-step" id="tl2"></div>
+                    <div class="timeline-step" id="tl3"></div>
+                  </div>
+                  <div class="timeline-labels">
+                    <span>Etapa 1</span>
+                    <span>Etapa 2</span>
+                    <span>Etapa 3</span>
+                  </div>
+
+                  <div class="sim-controls">
+                    <button id="btnStart"><span class="btn-dot"></span> Iniciar ciclo</button>
+                    <button id="btnPause" class="secondary" disabled><span class="btn-pause"></span> Pausar</button>
+                    <button id="btnReset" class="secondary">Resetar</button>
+                  </div>
+                </div>
+
+                <!-- DISPOSITIVO FÍSICO -->
+                <div class="device-wrapper">
+                  <div class="device">
+                    <div class="device-top"></div>
+                    <div class="device-screen"></div>
+
+                    <div class="lamps-row">
+                      <div class="lamp lamp-1">
+                        <div class="lamp-bulb" id="lamp1"></div>
+                        <div class="lamp-base"></div>
+                        <div class="lamp-label">Etapa 1</div>
+                      </div>
+                      <div class="lamp lamp-2">
+                        <div class="lamp-bulb" id="lamp2"></div>
+                        <div class="lamp-base"></div>
+                        <div class="lamp-label">Etapa 2</div>
+                      </div>
+                      <div class="lamp lamp-3">
+                        <div class="lamp-bulb" id="lamp3"></div>
+                        <div class="lamp-base"></div>
+                        <div class="lamp-label">Etapa 3</div>
+                      </div>
+                    </div>
+
+                    <div class="siren-wrapper">
+                      <div class="siren" id="siren"></div>
+                      <div class="siren-base"></div>
+                      <div class="siren-label">Sirene (fim do Takt)</div>
+                    </div>
+                  </div>
+
+                  <div class="legend">
+                    <div class="legend-item">
+                      <span class="legend-dot dot-etapa1"></span>
+                      <span>Etapa 1 concluída</span>
+                    </div>
+                    <div class="legend-item">
+                      <span class="legend-dot dot-etapa2"></span>
+                      <span>Etapa 2 concluída</span>
+                    </div>
+                    <div class="legend-item">
+                      <span class="legend-dot dot-etapa3"></span>
+                      <span>Etapa 3 concluída</span>
+                    </div>
+                    <div class="legend-item">
+                      <span class="legend-dot dot-siren"></span>
+                      <span>Sirene → abastecer célula</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <p class="hint" style="margin-top: 10px">
+              Ciclo de demonstração simplificado · Cada etapa usa 10 segundos apenas para visualização.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Navegação fixa -->
+      <div class="nav-controls" aria-label="Navegação de etapas">
+        <button id="btnPrev" class="secondary">Etapa Anterior</button>
+        <span id="progress" class="progress">Etapa 1 de 4</span>
+        <button id="btnNext">Próxima Etapa</button>
+      </div>
+    </div>
+
+    <script>
+      // =========================
+      // Navegação entre seções
+      // =========================
+      const sectionOrder = ["sec-problema", "sec-solucao", "sec-passos", "sec-demo"];
+      const sections = sectionOrder.map((id) => document.getElementById(id));
+      const btnPrev = document.getElementById("btnPrev");
+      const btnNext = document.getElementById("btnNext");
+      const progressEl = document.getElementById("progress");
+
+      let currentIndex = 0;
+
+      function updateNav() {
+        progressEl.textContent = `Etapa ${currentIndex + 1} de ${sections.length}`;
+        btnPrev.disabled = currentIndex === 0;
+        btnNext.disabled = currentIndex === sections.length - 1;
+      }
+
+      function scrollToSection(index) {
+        if (index < 0 || index >= sections.length) return;
+        currentIndex = index;
+        sections[currentIndex].scrollIntoView({ behavior: "smooth", block: "start" });
+        updateNav();
+      }
+
+      btnPrev.addEventListener("click", () => scrollToSection(currentIndex - 1));
+      btnNext.addEventListener("click", () => scrollToSection(currentIndex + 1));
+
+      // Atualiza índice conforme o scroll manual
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              const idx = sections.findIndex((s) => s === entry.target);
+              if (idx !== -1) {
+                currentIndex = idx;
+                updateNav();
+              }
+            }
+          });
+        },
+        { threshold: 0.6 }
+      );
+
+      sections.forEach((sec) => observer.observe(sec));
+      updateNav();
+
+      // =========================
+      // Simulador (mantém lógica)
+      // =========================
+      const TOTAL_STAGES = 3;
+      const SECONDS_PER_STAGE = 5; // ajuste se quiser ciclos mais curtos
+
+      let currentStage = 1;
+      let remainingSeconds = SECONDS_PER_STAGE;
+      let intervalId = null;
+      let isPaused = false;
+
+      const timerCountEl = document.getElementById("timerCount");
+      const timerStageTextEl = document.getElementById("timerStageText");
+      const stageLabelEl = document.getElementById("stageLabel");
+      const lamp1 = document.getElementById("lamp1");
+      const lamp2 = document.getElementById("lamp2");
+      const lamp3 = document.getElementById("lamp3");
+      const siren = document.getElementById("siren");
+      const tl1 = document.getElementById("tl1");
+      const tl2 = document.getElementById("tl2");
+      const tl3 = document.getElementById("tl3");
+      const btnStart = document.getElementById("btnStart");
+      const btnPause = document.getElementById("btnPause");
+      const btnReset = document.getElementById("btnReset");
+
+      function updateUI() {
+        timerCountEl.textContent = remainingSeconds + "s";
+        stageLabelEl.textContent = currentStage + " / " + TOTAL_STAGES;
+
+        if (currentStage <= TOTAL_STAGES) {
+          timerStageTextEl.textContent = "APP aguardando fim da etapa " + currentStage + "...";
+        } else {
+          timerStageTextEl.textContent = "Takt concluído · APP já acionou a sirene e a logística.";
+        }
+
+        tl1.classList.toggle("active", currentStage === 1);
+        tl2.classList.toggle("active", currentStage === 2);
+        tl3.classList.toggle("active", currentStage === 3 || currentStage > 3);
+      }
+
+      function clearLampsAndSiren() {
+        [lamp1, lamp2, lamp3].forEach((lamp) => lamp.classList.remove("active"));
+        siren.classList.remove("active");
+      }
+
+      function activateLampForStage(stage) {
+        if (stage === 1) lamp1.classList.add("active");
+        if (stage === 2) lamp2.classList.add("active");
+        if (stage === 3) lamp3.classList.add("active");
+      }
+
+      function tick() {
+        if (remainingSeconds > 0) {
+          remainingSeconds--;
+          updateUI();
+          return;
+        }
+
+        // Fim da etapa
+        activateLampForStage(currentStage);
+
+        if (currentStage === TOTAL_STAGES) {
+          // Fim do Takt → sirene
+          siren.classList.add("active");
+          currentStage++;
+          updateUI();
+          stopTimer();
+          return;
+        }
+
+        // Próxima etapa
+        currentStage++;
+        remainingSeconds = SECONDS_PER_STAGE;
+        updateUI();
+      }
+
+      function startTimer() {
+        if (intervalId !== null) return;
+        isPaused = false;
+        intervalId = setInterval(tick, 1000);
+        btnStart.disabled = true;
+        btnPause.disabled = false;
+      }
+
+      function stopTimer() {
+        if (intervalId !== null) {
+          clearInterval(intervalId);
+          intervalId = null;
+        }
+        btnStart.disabled = currentStage > TOTAL_STAGES; // não reinicia do meio
+        btnPause.disabled = true;
+      }
+
+      function pauseTimer() {
+        if (intervalId === null) return;
+        isPaused = !isPaused;
+        if (isPaused) {
+          clearInterval(intervalId);
+          intervalId = null;
+          btnPause.textContent = "Retomar";
+        } else {
+          intervalId = setInterval(tick, 1000);
+          btnPause.textContent = "Pausar";
+        }
+      }
+
+      function resetSimulation() {
+        stopTimer();
+        currentStage = 1;
+        remainingSeconds = SECONDS_PER_STAGE;
+        clearLampsAndSiren();
+        updateUI();
+        btnStart.disabled = false;
+        btnPause.disabled = true;
+        btnPause.textContent = "Pausar";
+      }
+
+      btnStart.addEventListener("click", startTimer);
+      btnPause.addEventListener("click", pauseTimer);
+      btnReset.addEventListener("click", resetSimulation);
+
+      // Estado inicial do simulador
+      resetSimulation();
+    </script>
+  </body>
+</html>
