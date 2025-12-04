@@ -38,12 +38,12 @@
         color: var(--text);
       }
 
-      /* Imagem Dass */
+      /* Branding fixo */
       .main-container {
         position: relative;
       }
 
-      .main-container img {
+      .brand-logo {
         position: fixed;
         top: 23px;
         left: 23px;
@@ -588,11 +588,39 @@
         border: 1px solid rgba(154, 161, 189, 0.25);
         background: rgba(154, 161, 189, 0.08);
       }
+      /* VISUAIS: GALERIA */
+      .gallery {
+        width: 100%;
+        max-width: 1040px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+        align-items: center;
+        margin-top: 16px;
+      }
+      @media (max-width: 900px) {
+        .gallery { grid-template-columns: 1fr; }
+      }
+      .gallery-card {
+        background: linear-gradient(145deg, rgba(13, 19, 36, 0.9), rgba(9, 14, 29, 0.9));
+        border-radius: 16px;
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        padding: 14px;
+        box-shadow: 0 16px 32px rgba(0, 0, 0, 0.6);
+      }
+      .gallery-card h3 { font-size: 18px; margin-bottom: 10px; }
+      .gallery-card p { font-size: 14px; color: var(--muted); }
+      .gallery-card img {
+        width: 100%;
+        height: auto;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+      }
     </style>
   </head>
   <body>
     <div class="main-container">
-      <img src="./dass_branco.png" alt="">
+      <img class="brand-logo" src="./dass_branco.png" alt="Logomarca" />
       <span class="takt-time-name">
         TAKT TIME
       </span>
@@ -800,10 +828,31 @@
         </div>
       </section>
 
+      <!-- Seção 5: Visual do Dispositivo e Aplicação -->
+      <section id="sec-visual" class="section">
+        <div class="container">
+          <h1>Dispositivo Desenvolvido e Interface da Aplicação</h1>
+          <p class="lead">Veja o hardware instalado na linha e a interface desktop que monitora o Takt.</p>
+
+          <div class="gallery">
+            <div class="gallery-card">
+              <h3>Dispositivo com Lâmpadas e Sirene</h3>
+              <p class="hint">Instalado sobre a célula: três lâmpadas indicam etapas, sirene alerta no fim do Takt.</p>
+              <img src="./foto_dispositivo.png" alt="Foto do dispositivo físico com lâmpadas e sirene" />
+            </div>
+            <div class="gallery-card">
+              <h3>Aplicação Desktop</h3>
+              <p class="hint">Tela de configuração e status do sistema, com monitoramento contínuo do Takt.</p>
+              <img src="./app.png" alt="Interface da aplicação desktop de monitoramento de Takt" />
+            </div>
+          </div>
+        </div>
+      </section>
+
       <!-- Navegação fixa -->
       <div class="nav-controls" aria-label="Navegação de etapas">
         <button id="btnPrev" class="secondary">Etapa Anterior</button>
-        <span id="progress" class="progress">Etapa 1 de 4</span>
+        <span id="progress" class="progress">Etapa 1 de 5</span>
         <button id="btnNext">Próxima Etapa</button>
       </div>
     </div>
@@ -812,7 +861,7 @@
       // =========================
       // Navegação entre seções
       // =========================
-      const sectionOrder = ["sec-problema", "sec-solucao", "sec-passos", "sec-demo"];
+      const sectionOrder = ["sec-problema", "sec-solucao", "sec-passos", "sec-demo", "sec-visual"];
       const sections = sectionOrder.map((id) => document.getElementById(id));
       const btnPrev = document.getElementById("btnPrev");
       const btnNext = document.getElementById("btnNext");
