@@ -38,6 +38,24 @@
         color: var(--text);
       }
 
+      /* main title */
+      .fixed-header {
+        position: fixed;
+        top: 50px;
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: 22px;
+        font-weight: 600;
+        color: #00eeff;
+        background: rgba(5, 8, 20, 0.8);
+        padding: 8px 16px;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(8px);
+        z-index: 20;
+      }
+
       /* Branding fixo */
       .main-container {
         position: relative;
@@ -90,7 +108,7 @@
         background: rgba(45, 143, 255, 0.12);
         border-radius: 999px;
         padding: 6px 12px;
-        font-size: 12px;
+        font-size: 16px;
         color: var(--muted);
         border: 1px solid rgba(45, 143, 255, 0.4);
       }
@@ -625,6 +643,10 @@
         TAKT TIME
       </span>
 
+      <h1 class="fixed-header">
+        Pense e Aja - Monitoramento de Takt Time
+      </h1>
+
       <!-- Seção 1: Problema -->
       <section id="sec-problema" class="section">
         <div class="container">
@@ -632,8 +654,7 @@
           <h1>O Problema na Linha de Produção</h1>
           <p class="lead">
             O Takt Time já era calculado pelo sistema corporativo, mas a informação ficava apenas na tela. Quando o
-            ciclo do Takt terminava, a abastecedora não percebia em tempo real e o fluxo deixava de ser puxado: o
-            material chegava atrasado ou em momentos errados para a célula produtiva.
+            ciclo do Takt terminava, a abastecedora não percebia em tempo real e o fluxo deixava de ser puxado, saindo da ritmo determinado pelo Takt time.
           </p>
           <div class="card" style="max-width: 860px; text-align: left">
             <h2 style="margin-bottom: 6px">Impacto</h2>
@@ -866,6 +887,14 @@
       const btnPrev = document.getElementById("btnPrev");
       const btnNext = document.getElementById("btnNext");
       const progressEl = document.getElementById("progress");
+
+      addEventListener("keyup", (e) => {
+        if (e.key === "ArrowLeft") {
+          btnPrev.click();
+        } else if (e.key === "ArrowRight") {
+          btnNext.click();
+        }
+      })
 
       let currentIndex = 0;
 
